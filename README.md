@@ -13,16 +13,27 @@ Flow Launcher/
 │   └── Mount Doom.xaml
 └── Plugins/                # Custom plugins, one folder per plugin (planned)
     └── <PluginName>/
-        ├── plugin.json     # Plugin metadata (ID, name, version, action keyword, entry point)
-        ├── main.py         # Entry point (Python plugins)
-        ├── requirements.txt
-        └── Images/         # Plugin icon(s)
+        ├── plugin.json     # Plugin metadata (ID, name, version, language, action keyword, entry point)
+        ├── README.md       # Plugin-specific documentation
+        ├── Images/         # Plugin icon(s)
+        └── ...             # Source files, depending on the plugin language
 ```
+
+### Supported plugin languages
+
+Plugins are not limited to one language. Flow Launcher supports several plugin types; the `Language` and `ExecuteFileName` fields in `plugin.json` tell Flow Launcher how to run each plugin.
+
+| Language | Typical entry point | Dependencies |
+|----------|---------------------|--------------|
+| C# / .NET | Compiled `.dll` | NuGet packages, bundled in the build output |
+| Python | `main.py` | `requirements.txt`, installed into a `lib/` folder |
+| JavaScript / TypeScript (Node.js) | `main.js` | `package.json` / `node_modules` |
+| Executable | `.exe` (any language) | Bundled with the executable |
 
 ### Conventions
 
 - **Themes** are single `.xaml` resource dictionaries that merge Flow Launcher's `Base.xaml` and only override the styles they need.
-- **Plugins** each live in their own folder under `Plugins/` and follow the layout of the official [HelloWorldPython example plugin](https://github.com/Flow-Launcher/Flow.Launcher.Plugin.HelloWorldPython).
+- **Plugins** each live in their own folder under `Plugins/`, with a `plugin.json` and their own README, regardless of language. Each plugin follows the conventions of the official example plugin for its language (for example [HelloWorldPython](https://github.com/Flow-Launcher/Flow.Launcher.Plugin.HelloWorldPython) for Python).
 - Keep logic modular: separate query handling, actions and helpers into their own modules instead of one large script.
 - Every theme and plugin should have a short header comment or description explaining its purpose.
 
@@ -40,16 +51,22 @@ Flow Launcher/
 
 ## Plugins
 
-No plugins yet. New plugins will be added under `Plugins/` and listed here.
+No plugins yet. New plugins will be added under `Plugins/` and listed here with their language.
+
+| Plugin | Language | Description | Folder |
+|--------|----------|-------------|--------|
+| | | | |
 
 ### Installing a plugin
 
-1. Copy the plugin folder to `%APPDATA%\FlowLauncher\Plugins\`.
-2. For Python plugins, install the dependencies into the plugin folder (see the plugin's own README), or make sure Python is configured in Flow Launcher **Settings > General > Python path**.
-3. Restart Flow Launcher.
+1. Build or prepare the plugin as described in its own README (for example `dotnet publish` for C#, `pip install -r requirements.txt -t lib` for Python, `npm install` for Node.js).
+2. Copy the plugin folder (or its build output) to `%APPDATA%\FlowLauncher\Plugins\`.
+3. For Python and Node.js plugins, make sure the runtime is available. Flow Launcher can download it automatically or use the path set in **Settings > General**.
+4. Restart Flow Launcher.
 
 ## Resources
 
 - [Flow Launcher documentation](https://www.flowlauncher.com/docs/)
 - [Flow Launcher on GitHub](https://github.com/Flow-Launcher/Flow.Launcher)
 - [HelloWorldPython example plugin](https://github.com/Flow-Launcher/Flow.Launcher.Plugin.HelloWorldPython)
+- [Flow Launcher plugin development guide](https://www.flowlauncher.com/docs/#/develop-plugins)
