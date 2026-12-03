@@ -67,4 +67,3 @@ Plugins are not limited to one language. Flow Launcher supports several plugin t
 - [Flow Launcher documentation](https://www.flowlauncher.com/docs/)
 - [Flow Launcher on GitHub](https://github.com/Flow-Launcher/Flow.Launcher)
 - [HelloWorldPython example plugin](https://github.com/Flow-Launcher/Flow.Launcher.Plugin.HelloWorldPython)
-- [Flow Launcher plugin development guide](https://www.flowlauncher.com/docs/#/develop-plugins)
