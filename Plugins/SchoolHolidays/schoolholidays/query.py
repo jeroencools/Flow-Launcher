@@ -54,18 +54,50 @@ def _label(period: Period) -> str:
     return period.name
 
 
+def _has_weekday(period: Period) -> bool:
+    return any((period.start + timedelta(days=n)).weekday() < 5 for n in range(period.length))
+
+
+def _free_text(period: Period) -> str:
+    """'vrij za 19 dec t.e.m. zo 3 jan 2027 (16 dagen)' when the free days run longer than the official period."""
+    if period.kind == Kind.PUBLIC_HOLIDAY:
+        return ""
+    if not _has_weekday(period):
+        return "valt in het weekend"
+    start, end = cal.free_span(period)
+    if (start, end) == (period.start, period.end):
+        return ""
+    days = (end - start).days + 1
+    if end == period.end:
+        return f"vrij vanaf {dates.short(start, with_year=False)} ({days} dagen)"
+    if start == period.start:
+        return f"vrij t.e.m. {dates.short(end, with_year=False)} ({days} dagen)"
+    return f"vrij {dates.span(start, end)} ({days} dagen)"
+
+
+def free_period_on(day: date) -> Period | None:
+    """The school period whose free days (weekends included) contain this day."""
+    if cal.is_school_day(day):
+        return None
+    for period in cal.periods_around(day):
+        if _has_weekday(period):
+            start, end = cal.free_span(period)
+            if start <= day <= end:
+                return period
+    return None
+
+
 def _period_item(period: Period, today: date) -> Item:
-    when = dates.span(period.start, period.end)
+    parts = [dates.span(period.start, period.end), _free_text(period), period.note]
     if period.contains(today):
         status = "nu bezig" if period.length > 1 else "vandaag"
     elif period.end < today:
         status = "voorbij"
     else:
         status = dates.relative(today, period.start)
-    extra = f" | {period.note}" if period.note else ""
     return Item(
         title=f"{_label(period)}: {status}",
-        subtitle=f"{when}{extra}",
+        subtitle=" | ".join(part for part in parts if part),
         copy_text=f"{period.name}: {dates.span(period.start, period.end, 'long')}",
         period=period,
         school_year=cal.school_year_of(period.start),
@@ -92,24 +124,34 @@ def _current_school_year(today: date) -> int:
 def overview(today: date) -> list[Item]:
     items: list[Item] = []
     upcoming = [p for p in cal.periods_around(today) if p.end >= today]
-    current = next((p for p in upcoming if p.contains(today)), None)
+    current = free_period_on(today)
 
     if current:
-        left = (current.end - today).days + 1
-        back = cal.next_school_day(current.end)
+        free_start, free_end = cal.free_span(current)
+        left = (free_end - today).days + 1
+        back = free_end + timedelta(days=1)
+        if today < current.start:
+            title = f"Vrijaf! {current.name} begint {dates.relative(today, current.start)}"
+        else:
+            title = f"{current.name}: nog {dates.plural(left, 'vrije dag', 'vrije dagen')}"
         items.append(Item(
-            title=f"{current.name}: nog {dates.plural(left, 'dag', 'dagen')}",
-            subtitle=f"{dates.span(current.start, current.end)} | terug naar school: {dates.short(back)}",
+            title=title,
+            subtitle=(f"officieel {dates.span(current.start, current.end)} | "
+                      f"terug naar school: {dates.short(back)}"),
             copy_text=f"{current.name}: {dates.span(current.start, current.end, 'long')}",
             period=current, school_year=cal.school_year_of(current.start),
         ))
         upcoming = [p for p in upcoming if p is not current]
     else:
         nxt = next(p for p in upcoming if p.kind == Kind.VACATION)
+        free_start, free_end = cal.free_span(nxt)
         school_days = cal.count_school_days(today, nxt.start)
+        last = cal.previous_school_day(nxt.start)
         items.append(Item(
-            title=f"{nxt.name} {dates.relative(today, nxt.start)}",
-            subtitle=(f"{dates.span(nxt.start, nxt.end)} | nog "
+            title=f"{nxt.name} {dates.relative(today, nxt.start)} ({dates.span(nxt.start, nxt.end)})",
+            subtitle=(f"laatste schooldag {dates.short(last, with_year=False)}, vrij vanaf "
+                      f"{dates.short(free_start, with_year=False)} "
+                      f"({(free_end - free_start).days + 1} dagen) | nog "
                       f"{dates.plural(school_days, 'schooldag', 'schooldagen')} (incl. vandaag)"),
             copy_text=f"{nxt.name}: {dates.span(nxt.start, nxt.end, 'long')}",
             period=nxt, school_year=cal.school_year_of(nxt.start),
@@ -219,6 +261,10 @@ def day_view(day: date, today: date) -> list[Item]:
         verdict = "geen school"
     elif day.weekday() >= 5:
         verdict, reason = "geen school", "weekend"
+        around = free_period_on(day)
+        if around:
+            free_start, free_end = cal.free_span(around)
+            reason += f", vrij {dates.span(free_start, free_end)} ({around.name})"
     elif day < cal.first_school_day(year):
         verdict, reason = "geen school", f"schooljaar start {dates.short(cal.first_school_day(year))}"
     else:

@@ -83,11 +83,24 @@ class Queries(unittest.TestCase):
     def test_overview(self):
         first = query.search("", self.TODAY)[0]
         self.assertTrue(first.title.startswith("Kerstvakantie over 18 dagen"), first.title)
+        self.assertIn("vrij vanaf za 19 dec (16 dagen)", first.subtitle)
         self.assertIn("nog 12 schooldagen", first.subtitle)
+
+    def test_free_span(self):
+        periods = {p.key: p for p in cal.school_calendar(2026)}
+        self.assertEqual(cal.free_span(periods["kerst"]), (D(2026, 12, 19), D(2027, 1, 3)))
+        self.assertEqual(cal.free_span(periods["hemelvaart"]), (D(2027, 5, 6), D(2027, 5, 9)))
+        self.assertEqual(cal.free_span(periods["wapenstilstand"]), (D(2026, 11, 11), D(2026, 11, 11)))
+        self.assertEqual(cal.free_span(periods["zomer"]), (D(2027, 7, 1), D(2027, 8, 31)))
+
+    def test_weekend_before_vacation(self):
+        first = query.search("", D(2026, 12, 19))[0]
+        self.assertEqual(first.title, "Vrijaf! Kerstvakantie begint overmorgen")
+        self.assertIn("terug naar school: ma 4 jan 2027", first.subtitle)
 
     def test_during_vacation(self):
         first = query.search("", D(2026, 12, 30))[0]
-        self.assertEqual(first.title, "Kerstvakantie: nog 5 dagen")
+        self.assertEqual(first.title, "Kerstvakantie: nog 5 vrije dagen")
         self.assertIn("ma 4 jan 2027", first.subtitle)
 
     def test_keywords(self):

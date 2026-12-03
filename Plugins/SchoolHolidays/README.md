@@ -22,6 +22,8 @@ A Flow Launcher plugin that shows school holidays, school-free days and public h
 
 Partial words work: `vak kers`, `vak hemel`.
 
+Results always show the **official** dates. When the days off run longer because of an adjoining weekend, the subtitle adds when you are actually free, for example `vrij vanaf za 19 dec (16 dagen)` for the Christmas holidays or `vrij t.e.m. zo 9 mei (4 dagen)` for Ascension. On the weekend before a holiday, `vak` already shows *Vrijaf!*. The copied text keeps the official dates.
+
 **Enter** copies the dates as text. The **context menu** (Shift+Enter or right arrow) offers:
 
 - copy in full (`Kerstvakantie: maandag 21 december 2026 t.e.m. zondag 3 januari 2027`)

@@ -238,9 +238,27 @@ def count_school_days(start: date, end_exclusive: date) -> int:
 
 
 def next_school_day(after: date) -> date:
-    day = after + timedelta(days=1)
+    return _walk_to_school_day(after, +1)
+
+
+def previous_school_day(before: date) -> date:
+    return _walk_to_school_day(before, -1)
+
+
+def _walk_to_school_day(origin: date, step: int) -> date:
+    day = origin + timedelta(days=step)
     for _ in range(400):
         if is_school_day(day):
             return day
-        day += timedelta(days=1)
+        day += timedelta(days=step)
     raise ValueError("no school day found")
+
+
+def free_span(period: Period) -> tuple[date, date]:
+    """The days without school around a period, including adjoining weekends.
+
+    Example: Kerstvakantie 2026 officially runs Mon 21 Dec - Sun 3 Jan,
+    but there is no school from Sat 19 Dec onwards.
+    """
+    return (previous_school_day(period.start) + timedelta(days=1),
+            next_school_day(period.end) - timedelta(days=1))
