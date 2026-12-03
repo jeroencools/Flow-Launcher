@@ -158,8 +158,7 @@ def school_calendar(start_year: int) -> tuple[Period, ...]:
         carnival_break(end_year),
         paas,
         Period("1mei", "Dag van de Arbeid", date(end_year, 5, 1), date(end_year, 5, 1), Kind.FREE_DAY),
-        Period("hemelvaart", "Hemelvaart", ascension, ascension + timedelta(days=1), Kind.FREE_DAY,
-               note="deeltijds kunstonderwijs: enkel donderdag"),
+        Period("hemelvaart", "Hemelvaart", ascension, ascension + timedelta(days=1), Kind.FREE_DAY),
         Period("pinksteren", "Pinkstermaandag", whit_monday, whit_monday, Kind.FREE_DAY),
         summer_break(end_year),
     ]

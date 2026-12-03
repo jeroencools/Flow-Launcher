@@ -82,9 +82,16 @@ class Queries(unittest.TestCase):
 
     def test_overview(self):
         first = query.search("", self.TODAY)[0]
-        self.assertTrue(first.title.startswith("Kerstvakantie over 18 dagen"), first.title)
+        self.assertEqual(first.title, "Kerstvakantie over 18 dagen (12 schooldagen)")
         self.assertIn("vrij vanaf za 19 dec (16 dagen)", first.subtitle)
-        self.assertIn("nog 12 schooldagen", first.subtitle)
+
+    def test_school_days_in_titles(self):
+        kerst = query.search("kerst", self.TODAY)[0]
+        self.assertTrue(kerst.title.endswith("(12 schooldagen)"), kerst.title)
+        krokus = query.search("krokus", self.TODAY)[0]
+        # 12 until Christmas + 20 in January (4-29 Jan) + 5 in February (1-5 Feb)
+        self.assertTrue(krokus.title.endswith("(37 schooldagen)"), krokus.title)
+        self.assertNotIn("schooldag", query.search("herfst 2026", self.TODAY)[0].title)
 
     def test_free_span(self):
         periods = {p.key: p for p in cal.school_calendar(2026)}

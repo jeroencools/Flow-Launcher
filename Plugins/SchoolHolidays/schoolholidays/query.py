@@ -87,6 +87,14 @@ def free_period_on(day: date) -> Period | None:
     return None
 
 
+def _school_days_until(day: date, today: date) -> str:
+    """' (44 schooldagen)' for a future day, empty otherwise. Today is counted."""
+    if day <= today:
+        return ""
+    count = cal.count_school_days(today, day)
+    return f" ({dates.plural(count, 'schooldag', 'schooldagen')})"
+
+
 def _period_item(period: Period, today: date) -> Item:
     parts = [dates.span(period.start, period.end), _free_text(period), period.note]
     if period.contains(today):
@@ -96,7 +104,7 @@ def _period_item(period: Period, today: date) -> Item:
     else:
         status = dates.relative(today, period.start)
     return Item(
-        title=f"{_label(period)}: {status}",
+        title=f"{_label(period)}: {status}{_school_days_until(period.start, today)}",
         subtitle=" | ".join(part for part in parts if part),
         copy_text=f"{period.name}: {dates.span(period.start, period.end, 'long')}",
         period=period,
@@ -148,11 +156,11 @@ def overview(today: date) -> list[Item]:
         school_days = cal.count_school_days(today, nxt.start)
         last = cal.previous_school_day(nxt.start)
         items.append(Item(
-            title=f"{nxt.name} {dates.relative(today, nxt.start)} ({dates.span(nxt.start, nxt.end)})",
-            subtitle=(f"laatste schooldag {dates.short(last, with_year=False)}, vrij vanaf "
-                      f"{dates.short(free_start, with_year=False)} "
-                      f"({(free_end - free_start).days + 1} dagen) | nog "
-                      f"{dates.plural(school_days, 'schooldag', 'schooldagen')} (incl. vandaag)"),
+            title=(f"{nxt.name} {dates.relative(today, nxt.start)} "
+                   f"({dates.plural(school_days, 'schooldag', 'schooldagen')})"),
+            subtitle=(f"{dates.span(nxt.start, nxt.end)} | laatste schooldag "
+                      f"{dates.short(last, with_year=False)}, vrij vanaf "
+                      f"{dates.short(free_start, with_year=False)} ({(free_end - free_start).days + 1} dagen)"),
             copy_text=f"{nxt.name}: {dates.span(nxt.start, nxt.end, 'long')}",
             period=nxt, school_year=cal.school_year_of(nxt.start),
         ))
@@ -162,7 +170,8 @@ def overview(today: date) -> list[Item]:
 
     holiday = next(h for h in _public_holidays_from(today) if h.start >= today)
     items.append(Item(
-        title=f"Volgende feestdag: {holiday.name}, {dates.relative(today, holiday.start)}",
+        title=(f"Volgende feestdag: {holiday.name}, {dates.relative(today, holiday.start)}"
+               f"{_school_days_until(holiday.start, today)}"),
         subtitle=dates.long(holiday.start) + (f" | {holiday.note}" if holiday.note else ""),
         copy_text=f"{holiday.name}: {dates.long(holiday.start)}",
         period=holiday, change_query="feest",
@@ -193,7 +202,7 @@ def public_holidays_view(today: date, year: int | None) -> list[Item]:
         note = f" | {holiday.note}" if holiday.note else ""
         status = dates.relative(today, holiday.start) if holiday.start >= today else "voorbij"
         items.append(Item(
-            title=f"{holiday.name}: {status}",
+            title=f"{holiday.name}: {status}{_school_days_until(holiday.start, today)}",
             subtitle=f"{dates.long(holiday.start)} | {info}{note}",
             copy_text=f"{holiday.name}: {dates.long(holiday.start)}",
             period=holiday,
