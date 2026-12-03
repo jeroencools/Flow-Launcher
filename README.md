@@ -11,7 +11,7 @@ Flow Launcher/
 ├── README.md
 ├── Themes/                 # Custom XAML themes, one file per theme
 │   └── Mount Doom.xaml
-└── Plugins/                # Custom plugins, one folder per plugin (planned)
+└── Plugins/                # Custom plugins, one folder per plugin
     └── <PluginName>/
         ├── plugin.json     # Plugin metadata (ID, name, version, language, action keyword, entry point)
         ├── README.md       # Plugin-specific documentation
@@ -51,11 +51,9 @@ Plugins are not limited to one language. Flow Launcher supports several plugin t
 
 ## Plugins
 
-No plugins yet. New plugins will be added under `Plugins/` and listed here with their language.
-
 | Plugin | Language | Description | Folder |
 |--------|----------|-------------|--------|
-| | | | |
+| Schoolvakanties Vlaanderen | Python | School holidays, school-free days and public holidays for Flemish education. Calculated offline from the official rules. Keyword: `vak`. | [`Plugins/SchoolHolidays`](Plugins/SchoolHolidays) |
 
 ### Installing a plugin
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://www.flowlauncher.com/schemas/plugin.schema.json",
+  "ID": "148486ae232f43eaa08bf717cac3bc69",
+  "ActionKeyword": "vak",
+  "Name": "Schoolvakanties Vlaanderen",
+  "Description": "Schoolvakanties, schoolvrije dagen en feestdagen in Vlaanderen. Berekend volgens de officiële regels, werkt offline.",
+  "Author": "Jeroen",
+  "Version": "1.0.0",
+  "Language": "python",
+  "Website": "",
+  "IcoPath": "Images\\icon.png",
+  "ExecuteFileName": "main.py"
+}
